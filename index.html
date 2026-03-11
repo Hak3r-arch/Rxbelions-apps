@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APP-RXBELIONS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --negro-fondo: #000000;
+            --negro-card: rgba(15, 15, 15, 0.95);
+            --azul-electrico: #007bff;
+            --blanco: #ffffff;
+            --rojo: #ff4444;
+            --verde-wa: #25d366;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--negro-fondo); color: var(--blanco); overflow-x: hidden; padding-top: 90px; padding-bottom: 110px; }
+
+        /* LOGO DE FONDO */
+        .logo-fondo-redondo {
+            position: fixed;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90vw; height: 90vw; max-width: 500px;
+            background: radial-gradient(circle, rgba(0, 123, 255, 0.1) 0%, rgba(0, 0, 0, 0) 70%);
+            border-radius: 50%; z-index: -1;
+            display: flex; align-items: center; justify-content: center;
+            pointer-events: none;
+        }
+        .logo-fondo-redondo span { color: rgba(255, 255, 255, 0.03); font-size: 2rem; font-weight: 900; text-align: center; text-transform: uppercase; }
+
+        /* HEADER */
+        header { 
+            background: #000; padding: 15px 20px; 
+            border-bottom: 2px solid var(--azul-electrico); position: fixed; 
+            width: 100%; top: 0; z-index: 1000; display: flex; align-items: center;
+        }
+        .menu-btn { cursor: pointer; display: flex; flex-direction: column; gap: 6px; margin-right: 20px; }
+        .menu-btn div { width: 30px; height: 3px; background: var(--azul-electrico); }
+        header h1 { font-size: 1.2rem; text-transform: uppercase; }
+        header h1 span { color: var(--azul-electrico); }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed; top: 0; left: -260px; width: 260px; height: 100%;
+            background: #0a0a0a; border-right: 2px solid var(--azul-electrico);
+            transition: 0.4s; z-index: 1050; padding-top: 80px;
+        }
+        .sidebar.active { left: 0; }
+        .sidebar button {
+            display: block; width: 100%; background: none; border: none; color: white; 
+            padding: 15px 25px; text-align: left; font-size: 1.1rem; cursor: pointer;
+        }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1040; }
+        .overlay.active { display: block; }
+
+        /* INFO SEGURIDAD */
+        .trust-bar {
+            background: rgba(0, 123, 255, 0.1);
+            border: 1px dashed var(--azul-electrico);
+            margin: 10px 5% 25px 5%;
+            padding: 15px; border-radius: 12px;
+            text-align: center; font-size: 0.9rem;
+        }
+
+        /* SECCIONES */
+        .category-section { display: none; padding: 0 5%; animation: fadeIn 0.4s; }
+        .category-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .card { background: var(--negro-card); border-radius: 15px; padding: 20px; text-align: center; border: 1px solid #222; }
+        .card img { width: 100%; height: 130px; object-fit: contain; margin-bottom: 15px; background: #111; padding: 10px; border-radius: 10px;}
+        .price { color: var(--azul-electrico); font-weight: bold; font-size: 1.5rem; display: block; margin-bottom: 15px; }
+        
+        .btn-add { 
+            background: var(--azul-electrico); color: white; border: none; 
+            padding: 12px; width: 100%; border-radius: 10px; 
+            cursor: pointer; font-weight: bold; font-size: 1rem;
+        }
+
+        /* CARRITO FLOTANTE */
+        .cart-float {
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%);
+            width: 90%; max-width: 400px;
+            background: var(--verde-wa); color: white;
+            padding: 14px; border-radius: 50px;
+            display: flex; justify-content: space-between; align-items: center;
+            font-weight: bold; cursor: pointer; z-index: 2000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+        }
+
+        /* VENTANA PEDIDO */
+        #resumen-carrito {
+            display: none; position: fixed; bottom: 95px; left: 5%; right: 5%;
+            background: #0d0d0d; border: 2px solid var(--azul-electrico);
+            border-radius: 15px; padding: 20px; z-index: 3000; 
+            max-height: 55vh; overflow-y: auto;
+            box-shadow: 0 -10px 30px rgba(0,0,0,0.8);
+        }
+        .item-carrito { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #222; padding-bottom: 8px; }
+        
+        .btn-cerrar { width: 100%; padding: 12px; margin-top: 10px; background: #222; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer;}
+    </style>
+</head>
+<body>
+
+    <div class="logo-fondo-redondo">
+        <span>APP<br>RXBELIONS</span>
+    </div>
+
+    <header>
+        <div class="menu-btn" onclick="toggleMenu()">
+            <div></div><div></div><div></div>
+        </div>
+        <h1>APP-<span>RXBELIONS</span></h1>
+    </header>
+
+    <div class="overlay" onclick="toggleMenu()"></div>
+
+    <div class="sidebar" id="sidebar">
+        <button onclick="mostrar('activaciones')">📺 Activaciones TV</button>
+        <button onclick="mostrar('celular')">📱 Apps Premium Celular</button>
+    </div>
+
+    <main>
+        <div class="trust-bar">
+            🛡️ <b>Servicio 100% Seguro</b><br>
+            Activaciones inmediatas y soporte garantizado.
+        </div>
+
+        <section id="activaciones" class="category-section active">
+            <h2 style="margin-bottom:20px; border-left: 5px solid var(--azul-electrico); padding-left: 10px;">📺 Activaciones TV</h2>
+            <div class="container">
+                <div class="card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg" alt="Netflix">
+                    <h4>Netflix Premium</h4>
+                    <span class="price">$5.000</span>
+                    <button class="btn-add" onclick="agregar('Netflix Premium', 5000)">Agregar al Carrito</button>
+                </div>
+                <div class="card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/3/3e/Disney%2B_logo.svg" alt="Disney">
+                    <h4>Disney+ / Star+</h4>
+                    <span class="price">$5.000</span>
+                    <button class="btn-add" onclick="agregar('Disney Plus', 5000)">Agregar al Carrito</button>
+                </div>
+                <div class="card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/ce/Max_logo.svg" alt="HBO Max">
+                    <h4>HBO Max (Max)</h4>
+                    <span class="price">$5.000</span>
+                    <button class="btn-add" onclick="agregar('HBO Max', 5000)">Agregar al Carrito</button>
+                </div>
+                <div class="card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/1/11/Amazon_Prime_Video_logo.svg" alt="Prime Video">
+                    <h4>Prime Video</h4>
+                    <span class="price">$5.000</span>
+                    <button class="btn-add" onclick="agregar('Prime Video', 5000)">Agregar al Carrito</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="celular" class="category-section">
+            <h2 style="margin-bottom:20px; border-left: 5px solid var(--azul-electrico); padding-left: 10px;">📱 Apps Premium Celular</h2>
+            <div class="container">
+                <div class="card">
+                    <img src="https://cdn-icons-png.flaticon.com/512/732/732232.png" alt="APK">
+                    <h4>Pack Canales en Vivo</h4>
+                    <span class="price">$5.000</span>
+                    <button class="btn-add" onclick="agregar('Pack Canales APK', 5000)">Agregar al Carrito</button>
+                </div>
+                <div class="card">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2585/2585142.png" alt="Cine">
+                    <h4>Cine Premium APK</h4>
+                    <span class="price">$5.000</span>
+                    <button class="btn-add" onclick="agregar('Cine Premium APK', 5000)">Agregar al Carrito</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="resumen-carrito">
+        <h3 style="color: var(--azul-electrico); margin-bottom: 15px; font-size: 1.1rem;">Tu Pedido:</h3>
+        <div id="lista-items"></div>
+        <button class="btn-cerrar" onclick="cerrarVentana()">Cerrar</button>
+    </div>
+
+    <div class="cart-float" onclick="enviarPedido()">
+        <div onclick="event.stopPropagation(); toggleResumen();" style="background:rgba(0,0,0,0.15); padding:6px 16px; border-radius:30px; font-size: 0.9rem;">
+            🛒 (<span id="count">0</span>)
+        </div>
+        <span style="font-size: 0.95rem;">PEDIR POR WHATSAPP ➔</span>
+    </div>
+
+    <script>
+        let carrito = [];
+        const num = "5493425274087";
+
+        function toggleMenu() {
+            document.getElementById('sidebar').classList.toggle('active');
+            document.querySelector('.overlay').classList.toggle('active');
+        }
+
+        function mostrar(id) {
+            document.querySelectorAll('.category-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            toggleMenu();
+        }
+
+        function agregar(n, p) {
+            carrito.push({ n, p });
+            actualizar();
+        }
+
+        function borrar(idx) {
+            carrito.splice(idx, 1);
+            actualizar();
+            if(carrito.length === 0) {
+                cerrarVentana();
+            }
+        }
+
+        function cerrarVentana() {
+            document.getElementById('resumen-carrito').style.display = 'none';
+        }
+
+        function actualizar() {
+            document.getElementById('count').innerText = carrito.length;
+            const lista = document.getElementById('lista-items');
+            lista.innerHTML = "";
+            carrito.forEach((item, i) => {
+                lista.innerHTML += `<div class="item-carrito">
+                    <span style="font-size:0.9rem;">${item.n} ($${item.p})</span>
+                    <button onclick="borrar(${i})" style="background:var(--rojo); color:white; border:none; padding:5px 12px; border-radius:8px; font-weight:bold;">X</button>
+                </div>`;
+            });
+        }
+
+        function toggleResumen() {
+            const m = document.getElementById('resumen-carrito');
+            if (carrito.length === 0) return alert("Tu carrito está vacío.");
+            m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+        }
+
+        function enviarPedido() {
+            if (carrito.length === 0) return alert("Agrega servicios primero.");
+            let txt = "¡Hola App-Rxbelions! 👋 Mi pedido es:\n\n";
+            let total = 0;
+            carrito.forEach((item) => {
+                txt += `✅ ${item.n} ($${item.p})\n`;
+                total += item.p;
+            });
+            txt += `\n💰 *Total: $${total}*\nMe confirmaron que son 100% seguros.`;
+            window.open(`https://wa.me/${num}?text=${encodeURIComponent(txt)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
